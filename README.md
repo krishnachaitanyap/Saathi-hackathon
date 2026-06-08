@@ -68,3 +68,38 @@ Saathi-hackathon/
 - [ ] One session log per *future* Copilot session (fill as you go)
 
 See [docs/00-project-overview.md](docs/00-project-overview.md) for the pitch and [docs/06-backlog.md](docs/06-backlog.md) for what to build next.
+
+## Architecture
+
+This section summarises Saathi's architecture, stack and key components — useful for developers, judges and Copilot agents.
+
+- Stack
+  - Next.js 15 (App Router) + TypeScript for the main web app (maata_src/maata).
+  - React Server + Client components; small client bundles where necessary.
+  - File-based persistence: in-memory store with on-disk autosave (.data/saathi.json) for demo simplicity.
+
+- Core components
+  - lib/store.ts — in-memory store + persistence layer (server-authoritative writes).
+  - lib/command.ts — per-language heuristic voice command parser (en/hi/te) that extracts intents and entities.
+  - lib/voice/* — STT/TTS integrations (Sarvam AI when keys exist, browser fallback otherwise).
+  - lib/payments/* — Razorpay (when keys), UPI deep-links/QR, and wa.me for WhatsApp links.
+  - app/api/** — server-side validation for totals, stock and serviceability (never trust client totals).
+
+- Voice pipeline
+  1. Browser records ~60s audio → STT (Sarvam or browser) → text (lang detected: hi/te/en).
+  2. lib/command parses text into actions (add item, set price, checkout, etc.).
+  3. Server APIs validate and mutate store, then persist and return responses + TTS if needed.
+
+- Data flow & persistence
+  - All state is canonical on the server (lib/store.ts). Mutations call save() to persist.
+  - Orders, inventory changes and session logs are written to files for the demo; production should use a DB.
+
+- i18n & conventions
+  - All user-facing strings live in lib/i18n.ts with en/hi/te entries. UI copy must use typed accessors.
+  - Provider-ladder: prefer keyless fallbacks so demo runs with zero external keys.
+
+- Deployment & dev
+  - Local dev: cd maata_src/maata && npm install && npm run dev (http://localhost:3000).
+  - Typecheck gate: npx tsc --noEmit (keep it green before commits).
+
+Refer to docs/05-architecture.md for diagrams and a more detailed component map.
