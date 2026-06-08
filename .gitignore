@@ -1,0 +1,24 @@
+# OS
+.DS_Store
+Thumbs.db
+
+# Editor
+*.swp
+.idea/
+
+# Node (if app code is added later)
+node_modules/
+npm-debug.log*
+yarn-error.log*
+
+# Next.js build output (if app code is added later)
+.next/
+out/
+build/
+
+# Secrets & local data — never commit
+.env
+.env.*
+!.env.example
+.data/
+*.local

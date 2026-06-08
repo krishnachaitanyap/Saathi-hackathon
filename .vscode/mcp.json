@@ -1,0 +1,30 @@
+{
+  "// notes": "MCP servers exposed to GitHub Copilot in VS Code (Agent mode). Secrets are prompted via 'inputs', never hardcoded. For the Copilot CODING AGENT (cloud), configure the equivalent JSON in repo Settings -> Copilot -> Coding agent -> MCP. The GitHub and Playwright servers are available to the coding agent by default.",
+  "inputs": [
+    {
+      "id": "github_pat",
+      "type": "promptString",
+      "description": "GitHub Personal Access Token (repo + issues read)",
+      "password": true
+    }
+  ],
+  "servers": {
+    "github": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-github"],
+      "env": { "GITHUB_PERSONAL_ACCESS_TOKEN": "${input:github_pat}" }
+    },
+    "playwright": {
+      "command": "npx",
+      "args": ["-y", "@playwright/mcp@latest"]
+    },
+    "filesystem": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-filesystem", "${workspaceFolder}"]
+    },
+    "fetch": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-fetch"]
+    }
+  }
+}
